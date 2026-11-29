@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03. 数学公式排版 · Hakyll 4.16 Benchmark</title>
+  
+  <meta name="description" content="Hakyll 4.16 + Pandoc Ext_tex_math_dollars + 本地 KaTeX 0.19.1：测试行内基线对齐、aligned 多行推导、bmatrix 矩阵、cases 分段函数与转义。">
+  
+  <link rel="stylesheet" href="../vendor/katex.min.css">
+  <link rel="stylesheet" href="../css/syntax.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-root="..">
+  <header class="topbar">
+    <a class="brand" href="../">
+      <span>Hakyll 基准子站</span>
+      <span class="engine-badge">hakyll@4.16.2.0 · pandoc@3.1.3 · ghc@9.4.7</span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="search-box" role="search">
+        <input id="search-input" class="search-input" type="search" placeholder="离线检索文档 / CJK / 符号 (按 / 聚焦)…" autocomplete="off" aria-label="离线全文检索">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button id="theme-toggle" class="theme-btn" type="button">深色模式</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="文档章节导航">
+      <div class="sidebar-group-title">Hakyll EDSL 基准章节</div>
+      <ul>
+        <li>
+          <a class="nav-link " href="../">
+            00. 基准总览与版本档案
+          </a>
+        </li>
+        <li>
+          <a class="nav-link " href="../01-annotations/">
+            01. 专属标注与元数据
+          </a>
+        </li>
+        <li>
+          <a class="nav-link " href="../02-diagrams/">
+            02. 流程图与时序图
+          </a>
+        </li>
+        <li>
+          <a class="nav-link active" href="../03-math/">
+            03. 数学公式排版
+          </a>
+        </li>
+        <li>
+          <a class="nav-link " href="../04-directory/">
+            04. 目录结构与路由取舍
+          </a>
+          <ul>
+            <li>
+              <span class="nav-sublabel">nested/ 多级子目录</span>
+              <ul>
+                <li>
+                  <a class="nav-link " href="../04-directory/nested/01-order-and-url/">
+                    嵌套子页 A：排序前缀与 URL
+                  </a>
+                </li>
+                <li>
+                  <a class="nav-link " href="../04-directory/nested/02-sidebar-sync/">
+                    嵌套子页 B：侧边栏同步机制
+                  </a>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <a class="nav-link " href="../05-code-blocks/">
+            05. 高阶代码块与语法高亮
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="content-wrap">
+      <div class="doc-meta">
+        <span class="meta-pill">Monad EDSL: site.hs</span>
+        <span class="meta-pill">Source: docs/03-math.md</span>
+        <span class="meta-pill">strictZeroCdn: true</span>
+      </div>
+      <article class="prose">
+        <h1 id="03-数学公式排版hakyll--pandoc-math--katex-0191-派生版">03. 数学公式排版（Hakyll + Pandoc Math + KaTeX 0.19.1 派生版）</h1>
+<p>数学公式是学术与工程文档的核心痛点，也是 <strong>Pandoc 作为学术排版鼻祖的绝对主场</strong>。在 <code>site.hs</code> 中开启 <code>Ext_tex_math_dollars</code> + <code>Ext_all_symbols_escapable</code> 并将 <code>writerHTMLMathMethod</code> 设为 <code>KaTeX ""</code> 后，Pandoc 在 Haskell 编译期直接将 <code>$...$</code> 与 <code>$$...$$</code> 精准解析为 AST <code>Math InlineMath</code> / <code>Math DisplayMath</code> 节点，输出纯净 <code>&lt;span class="math inline"&gt;</code> 与 <code>&lt;span class="math display"&gt;</code>，既不会与 Skylighting 代码高亮产生任何语法抢占，也不会向页面偷偷注入第三方 CDN <code>&lt;script&gt;</code>，配合同源本地 <code>katex@0.19.1</code> 与 <code>.woff2</code> 字体实现 100% 零外链排版。</p>
+<h2 id="1-行内公式与中英文混排基线对齐">1. 行内公式与中英文混排基线对齐</h2>
+<p>考察重点：行内公式在中文字号下的缩放比例、上下标是否撑乱行高，以及分数与根号在行内的紧凑度。</p>
+<ul>
+<li>质能方程 <span class="math inline">E = mc^2</span> 与欧拉恒等式 <span class="math inline">e^{i\pi} + 1 = 0</span> 嵌入在连续中文段落中的视觉基线表现。</li>
+<li>归并排序的平均时间复杂度为 <span class="math inline">\mathcal{O}(n \log n)</span>，而空间复杂度为 <span class="math inline">\Theta(n)</span>；当输入规模满足 <span class="math inline">n \ge 2^{16}</span> 时，常数因子差异显著。</li>
+<li>贝叶斯条件概率公式行内排印：<span class="math inline">P(A \mid B) = \frac{P(B \mid A)\,P(A)}{P(B)}</span>，以及带根号的欧氏距离 <span class="math inline">d(\mathbf{x}, \mathbf{y}) = \sqrt{\sum_{i=1}^{n}(x_i - y_i)^2}</span>。</li>
+</ul>
+<h2 id="2-多行等式对齐推导aligned-环境">2. 多行等式对齐推导（<code>aligned</code> 环境）</h2>
+<p>测试 <code>\begin{aligned} ... \end{aligned}</code> 多行对齐、积分算子与括号自动缩放 <code>\left( ... \right)</code>：</p>
+<p><span class="math display">
+\begin{aligned}
+I^2 &amp;= \left( \int_{-\infty}^{+\infty} e^{-x^2}\,\mathrm{d}x \right) \left( \int_{-\infty}^{+\infty} e^{-y^2}\,\mathrm{d}y \right) \\
+    &amp;= \iint_{\mathbb{R}^2} e^{-(x^2 + y^2)}\,\mathrm{d}x\,\mathrm{d}y \\
+    &amp;= \int_{0}^{2\pi} \int_{0}^{+\infty} e^{-r^2} r\,\mathrm{d}r\,\mathrm{d}\theta \\
+    &amp;= 2\pi \cdot \left[ -\frac{1}{2} e^{-r^2} \right]_{0}^{+\infty} = \pi \implies I = \sqrt{\pi}
+\end{aligned}
+</span></p>
+<h2 id="3-矩阵运算与注意力机制bmatrix-环境">3. 矩阵运算与注意力机制（<code>bmatrix</code> 环境）</h2>
+<p>测试缩放点积注意力公式及矩阵乘法排版：</p>
+<p><span class="math display">
+\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V
+</span></p>
+<p><span class="math display">
+\mathbf{J}_{\mathbf{f}}(\mathbf{x}) =
+\begin{bmatrix}
+\dfrac{\partial f_1}{\partial x_1} &amp; \dfrac{\partial f_1}{\partial x_2} &amp; \cdots &amp; \dfrac{\partial f_1}{\partial x_n} \\[6pt]
+\dfrac{\partial f_2}{\partial x_1} &amp; \dfrac{\partial f_2}{\partial x_2} &amp; \cdots &amp; \dfrac{\partial f_2}{\partial x_n} \\[4pt]
+\vdots &amp; \vdots &amp; \ddots &amp; \vdots \\[4pt]
+\dfrac{\partial f_m}{\partial x_1} &amp; \dfrac{\partial f_m}{\partial x_2} &amp; \cdots &amp; \dfrac{\partial f_m}{\partial x_n}
+\end{bmatrix}
+</span></p>
+<h2 id="4-分段函数与优化目标cases-环境">4. 分段函数与优化目标（<code>cases</code> 环境）</h2>
+<p>测试 Huber Loss 分段函数与花括号对齐：</p>
+<p><span class="math display">
+\mathcal{L}_{\delta}(y, \hat{y}) =
+\begin{cases}
+\dfrac{1}{2}(y - \hat{y})^2, &amp; \text{if } |y - \hat{y}| \le \delta, \\[8pt]
+\delta \cdot \left(|y - \hat{y}| - \dfrac{1}{2}\delta\right), &amp; \text{otherwise.}
+\end{cases}
+</span></p>
+<h2 id="5-字面量美元符号--转义边界测试">5. 字面量美元符号 <code>\$</code> 转义边界测试</h2>
+<p>在启用 <code>$...$</code> 行内数学公式后，同一段落出现两个价格数字（例如基础套餐 $29/月 与专业版 $99/月）时，Pandoc <code>Ext_tex_math_dollars</code> 会在词法分析阶段直接识别反斜杠转义并输出干净的字面量 <code>$29/月</code> 与 <code>$99/月</code>，绝不将中间的中文误解析为斜体公式；而在反引号代码片段中编写环境变量 <code>$HOME</code> 或 <code>awk '{print $1}'</code> 则原样保留在 <code>&lt;code&gt;</code> 节点中，无需反斜杠转义。</p>
+      </article>
+    </main>
+  </div>
+
+  <script src="../vendor/katex.min.js"></script>
+  <script src="../vendor/auto-render.min.js"></script>
+  <script src="../vendor/mermaid.min.js"></script>
+  <script src="../js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04. 目录结构与路由取舍 · Hakyll 4.16 Benchmark</title>
+  
+  <meta name="description" content="Hakyll 4.16 派生版：通过纯函数 customRoute 映射干净目录路由，配合 relativizeUrls 自动改写任意深度相对路径。">
+  
+  <link rel="stylesheet" href="../vendor/katex.min.css">
+  <link rel="stylesheet" href="../css/syntax.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-root="..">
+  <header class="topbar">
+    <a class="brand" href="../">
+      <span>Hakyll 基准子站</span>
+      <span class="engine-badge">hakyll@4.16.2.0 · pandoc@3.1.3 · ghc@9.4.7</span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="search-box" role="search">
+        <input id="search-input" class="search-input" type="search" placeholder="离线检索文档 / CJK / 符号 (按 / 聚焦)…" autocomplete="off" aria-label="离线全文检索">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button id="theme-toggle" class="theme-btn" type="button">深色模式</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="文档章节导航">
+      <div class="sidebar-group-title">Hakyll EDSL 基准章节</div>
+      <ul>
+        <li>
+          <a class="nav-link " href="../">
+            00. 基准总览与版本档案
+          </a>
+        </li>
+        <li>
+          <a class="nav-link " href="../01-annotations/">
+            01. 专属标注与元数据
+          </a>
+        </li>
+        <li>
+          <a class="nav-link " href="../02-diagrams/">
+            02. 流程图与时序图
+          </a>
+        </li>
+        <li>
+          <a class="nav-link " href="../03-math/">
+            03. 数学公式排版
+          </a>
+        </li>
+        <li>
+          <a class="nav-link active" href="../04-directory/">
+            04. 目录结构与路由取舍
+          </a>
+          <ul>
+            <li>
+              <span class="nav-sublabel">nested/ 多级子目录</span>
+              <ul>
+                <li>
+                  <a class="nav-link " href="../04-directory/nested/01-order-and-url/">
+                    嵌套子页 A：排序前缀与 URL
+                  </a>
+                </li>
+                <li>
+                  <a class="nav-link " href="../04-directory/nested/02-sidebar-sync/">
+                    嵌套子页 B：侧边栏同步机制
+                  </a>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <a class="nav-link " href="../05-code-blocks/">
+            05. 高阶代码块与语法高亮
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="content-wrap">
+      <div class="doc-meta">
+        <span class="meta-pill">Monad EDSL: site.hs</span>
+        <span class="meta-pill">Source: docs/04-directory/index.md</span>
+        <span class="meta-pill">strictZeroCdn: true</span>
+      </div>
+      <article class="prose">
+        <h1 id="04-目录结构与路由取舍hakyll-routes--relativizeurls-派生版">04. 目录结构与路由取舍（Hakyll <code>Routes</code> + <code>relativizeUrls</code> 派生版）</h1>
+<p>本章节在母版 <code>docs/04-directory/</code> 下建立了一个标准的多级嵌套子目录 <code>nested/</code>，用于检验同一套物理文档树在派生到各大生成器时的结构变形与路由自由度：</p>
+<ol type="1">
+<li><strong>母版结构（<code>docs/</code>）</strong>：纯语义目录 + 相对路径 Markdown 文件链接（<code>./nested/01-order-and-url.md</code>）。</li>
+<li><strong>Hakyll <code>Routes</code> 单子解耦优势</strong>：
+<ul>
+<li><strong>根目录 100% 物理隔离</strong>：<code>site.hs</code> 仅通过 <code>match "docs/**"</code> 匹配文档源，仓库根级的 <code>README.md</code>、<code>hakyll-benchmark.cabal</code> 与 <code>site.hs</code> 天然不会混入构建产物；</li>
+<li><strong>纯函数自定义干净路由（<code>cleanRoute</code>）</strong>：短短数行 <code>customRoute</code> 即可将 <code>docs/index.md</code> 映射为 <code>index.html</code>、<code>docs/04-directory/index.md</code> 映射为 <code>04-directory/index.html</code>、<code>docs/04-directory/nested/01-order-and-url.md</code> 映射为 <code>04-directory/nested/01-order-and-url/index.html</code>——无需像 SveltePress 那样把所有文件强制改名为 <code>+page.md</code>，也无需像 VuePress 那样把 <code>index.md</code> 改为 <code>README.md</code>；</li>
+<li><strong>招牌 <code>&gt;&gt;= relativizeUrls</code> 深度自适应</strong>：正文与模板中的站内链接只需统一书写干净目录路径（如 <code>/04-directory/nested/01-order-and-url/</code>），Hakyll 编译器会在生成 HTML 后自动按页面所处目录深度将其重写为 <code>./nested/01-order-and-url/</code> 或 <code>../../../04-directory/</code>，无论部署在根域名 <code>/</code> 还是子路径 <code>/hakyll/</code> 均零配置跑通。</li>
+</ul></li>
+</ol>
+<h2 id="嵌套子文档入口clean-directory-routes">嵌套子文档入口（Clean Directory Routes）</h2>
+<ul>
+<li><a href="../04-directory/nested/01-order-and-url/">进入子文档 A：排序前缀与 URL 纯净度权衡</a></li>
+<li><a href="../04-directory/nested/02-sidebar-sync/">进入子文档 B：多级子目录与侧边栏同步机制</a></li>
+</ul>
+      </article>
+    </main>
+  </div>
+
+  <script src="../vendor/katex.min.js"></script>
+  <script src="../vendor/auto-render.min.js"></script>
+  <script src="../vendor/mermaid.min.js"></script>
+  <script src="../js/site.js"></script>
+</body>
+</html>

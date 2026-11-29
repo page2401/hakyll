@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>05. 高阶代码块与语法高亮 · Hakyll 4.16 Benchmark</title>
+  
+  <meta name="description" content="Hakyll 4.16 + Skylighting 0.13.4.1 派生版：测试编译期静态词法着色、.numberLines 行号与关键行聚焦、Diff 增删块、纯 CSS 多语言代码组及全文检索词条。">
+  
+  <link rel="stylesheet" href="../vendor/katex.min.css">
+  <link rel="stylesheet" href="../css/syntax.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-root="..">
+  <header class="topbar">
+    <a class="brand" href="../">
+      <span>Hakyll 基准子站</span>
+      <span class="engine-badge">hakyll@4.16.2.0 · pandoc@3.1.3 · ghc@9.4.7</span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="search-box" role="search">
+        <input id="search-input" class="search-input" type="search" placeholder="离线检索文档 / CJK / 符号 (按 / 聚焦)…" autocomplete="off" aria-label="离线全文检索">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button id="theme-toggle" class="theme-btn" type="button">深色模式</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="文档章节导航">
+      <div class="sidebar-group-title">Hakyll EDSL 基准章节</div>
+      <ul>
+        <li>
+          <a class="nav-link " href="../">
+            00. 基准总览与版本档案
+          </a>
+        </li>
+        <li>
+          <a class="nav-link " href="../01-annotations/">
+            01. 专属标注与元数据
+          </a>
+        </li>
+        <li>
+          <a class="nav-link " href="../02-diagrams/">
+            02. 流程图与时序图
+          </a>
+        </li>
+        <li>
+          <a class="nav-link " href="../03-math/">
+            03. 数学公式排版
+          </a>
+        </li>
+        <li>
+          <a class="nav-link " href="../04-directory/">
+            04. 目录结构与路由取舍
+          </a>
+          <ul>
+            <li>
+              <span class="nav-sublabel">nested/ 多级子目录</span>
+              <ul>
+                <li>
+                  <a class="nav-link " href="../04-directory/nested/01-order-and-url/">
+                    嵌套子页 A：排序前缀与 URL
+                  </a>
+                </li>
+                <li>
+                  <a class="nav-link " href="../04-directory/nested/02-sidebar-sync/">
+                    嵌套子页 B：侧边栏同步机制
+                  </a>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <a class="nav-link active" href="../05-code-blocks/">
+            05. 高阶代码块与语法高亮
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="content-wrap">
+      <div class="doc-meta">
+        <span class="meta-pill">Monad EDSL: site.hs</span>
+        <span class="meta-pill">Source: docs/05-code-blocks.md</span>
+        <span class="meta-pill">strictZeroCdn: true</span>
+      </div>
+      <article class="prose">
+        <h1 id="05-高阶代码块与语法高亮">05. 高阶代码块与语法高亮</h1>
+<p>技术文档中超过 40% 的篇幅由<strong>代码块</strong>与<strong>数学公式</strong>构成，但标准 CommonMark / GitHub Flavored Markdown 仅定义了基础围栏语言标识（<code>```ts</code>）。在 <strong>Hakyll <code>4.16.2.0</code> + Pandoc <code>3.1.3</code></strong> 中，开启 <code>Ext_fenced_code_attributes</code> 并设置 <code>writerHighlightStyle = Just pygments</code> 后，底层直接调用纯 Haskell 编写的 <strong><code>skylighting 0.13.4.1</code></strong> 引擎（兼容 Kate XML 语法定义），在构建期直出零客户端开销的 <code>&lt;div class="sourceCode"&gt;</code> 静态词法 Token 标签与 <code>css/syntax.css</code> 样式表。</p>
+<h2 id="1-代码块文件名标题栏与-skylighting-行号属性">1. 代码块文件名标题栏与 Skylighting 行号属性</h2>
+<p>利用 Pandoc 围栏代码块属性语法 <code>``` {.ts .numberLines startFrom="1"}</code> 搭配 <code>Ext_fenced_divs</code> 文件名顶栏，可在构建期直接生成带锚点行号（<code>#cb1-1</code>）的 TypeScript 静态高亮代码（含核心路由解析函数 <code>resolveRoute</code> 与 <code>formatDocRoute</code>）：</p>
+<div class="code-figure">
+<div class="code-filename">
+<p><code>scripts/resolve-route.ts</code> · Skylighting <code>0.13.4.1</code> Static Tokens</p>
+</div>
+<div class="sourceCode" id="cb1" data-startFrom="1"><pre class="sourceCode numberSource ts numberLines"><code class="sourceCode typescript"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">export</span> <span class="kw">interface</span> RouteContext {</span>
+<span id="cb1-2"><a href="#cb1-2"></a>  basePath<span class="op">:</span> <span class="dt">string</span></span>
+<span id="cb1-3"><a href="#cb1-3"></a>  slug<span class="op">:</span> <span class="dt">string</span></span>
+<span id="cb1-4"><a href="#cb1-4"></a>  cleanUrls<span class="op">:</span> <span class="dt">boolean</span></span>
+<span id="cb1-5"><a href="#cb1-5"></a>}</span>
+<span id="cb1-6"><a href="#cb1-6"></a></span>
+<span id="cb1-7"><a href="#cb1-7"></a><span class="im">export</span> <span class="kw">function</span> <span class="fu">resolveRoute</span>(ctx<span class="op">:</span> RouteContext)<span class="op">:</span> <span class="dt">string</span> {</span>
+<span id="cb1-8"><a href="#cb1-8"></a>  <span class="kw">const</span> prefix <span class="op">=</span> ctx<span class="op">.</span><span class="at">basePath</span><span class="op">.</span><span class="fu">endsWith</span>(<span class="st">'/'</span>) <span class="op">?</span> ctx<span class="op">.</span><span class="at">basePath</span> <span class="op">:</span> <span class="vs">`</span><span class="sc">${</span>ctx<span class="op">.</span><span class="at">basePath</span><span class="sc">}</span><span class="vs">/`</span></span>
+<span id="cb1-9"><a href="#cb1-9"></a>  <span class="kw">const</span> normalized <span class="op">=</span> ctx<span class="op">.</span><span class="at">slug</span><span class="op">.</span><span class="fu">replace</span>(<span class="ss">/</span><span class="sc">^\/+|\/+$</span><span class="ss">/g</span><span class="op">,</span> <span class="st">''</span>)</span>
+<span id="cb1-10"><a href="#cb1-10"></a>  <span class="cf">if</span> (<span class="op">!</span>normalized <span class="op">||</span> normalized <span class="op">===</span> <span class="st">'index'</span>) <span class="cf">return</span> prefix</span>
+<span id="cb1-11"><a href="#cb1-11"></a>  <span class="cf">return</span> ctx<span class="op">.</span><span class="at">cleanUrls</span> <span class="op">?</span> <span class="vs">`</span><span class="sc">${</span>prefix<span class="sc">}${</span>normalized<span class="sc">}</span><span class="vs">/`</span> <span class="op">:</span> <span class="vs">`</span><span class="sc">${</span>prefix<span class="sc">}${</span>normalized<span class="sc">}</span><span class="vs">.html`</span></span>
+<span id="cb1-12"><a href="#cb1-12"></a>}</span>
+<span id="cb1-13"><a href="#cb1-13"></a></span>
+<span id="cb1-14"><a href="#cb1-14"></a><span class="im">export</span> <span class="kw">const</span> formatDocRoute <span class="op">=</span> resolveRoute</span></code></pre></div>
+</div>
+<h2 id="2-关键行聚焦与高亮data-hl37-9--numberlines">2. 关键行聚焦与高亮（<code>data-hl="3,7-9"</code> + <code>.numberLines</code>）</h2>
+<p>Pandoc 的 <code>{.json .numberLines startFrom="1" data-hl="3,7-9"}</code> 属性块会将自定义 <code>data-hl</code> 原样透传至外层 <code>&lt;div class="sourceCode" data-hl="3,7-9"&gt;</code>，引导读者聚焦第 <code>3</code> 行（<code>strictZeroCdn</code> 零外链红线）与第 <code>7–9</code> 行（<code>katex</code>、<code>mermaid</code> 与 <code>.nojekyll</code> 产物规范）：</p>
+<div class="sourceCode" id="cb2" data-startFrom="1" data-hl="3,7-9"><pre class="sourceCode numberSource json numberLines"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1"></a><span class="fu">{</span></span>
+<span id="cb2-2"><a href="#cb2-2"></a>  <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;hakyll&quot;</span><span class="fu">,</span></span>
+<span id="cb2-3"><a href="#cb2-3"></a>  <span class="dt">&quot;strictZeroCdn&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
+<span id="cb2-4"><a href="#cb2-4"></a>  <span class="dt">&quot;routeStyle&quot;</span><span class="fu">:</span> <span class="st">&quot;clean&quot;</span><span class="fu">,</span></span>
+<span id="cb2-5"><a href="#cb2-5"></a>  <span class="dt">&quot;touchArtifact&quot;</span><span class="fu">:</span> <span class="st">&quot;.nojekyll&quot;</span><span class="fu">,</span></span>
+<span id="cb2-6"><a href="#cb2-6"></a>  <span class="dt">&quot;markdown&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb2-7"><a href="#cb2-7"></a>    <span class="dt">&quot;mathEngine&quot;</span><span class="fu">:</span> <span class="st">&quot;katex&quot;</span><span class="fu">,</span></span>
+<span id="cb2-8"><a href="#cb2-8"></a>    <span class="dt">&quot;diagramEngine&quot;</span><span class="fu">:</span> <span class="st">&quot;mermaid&quot;</span><span class="fu">,</span></span>
+<span id="cb2-9"><a href="#cb2-9"></a>    <span class="dt">&quot;codeHighlighter&quot;</span><span class="fu">:</span> <span class="st">&quot;skylighting&quot;</span></span>
+<span id="cb2-10"><a href="#cb2-10"></a>  <span class="fu">}</span></span>
+<span id="cb2-11"><a href="#cb2-11"></a><span class="fu">}</span></span></code></pre></div>
+<h2 id="3-代码增删对比着色diff-highlighting">3. 代码增删对比着色（Diff Highlighting）</h2>
+<p>Skylighting 内置 <code>diff</code> 词法分析器，在编译期直接将删除行标记为 <code>span.st</code>、新增行标记为 <code>span.va</code>，无需任何额外插件即可在明暗双主题下呈现红绿增删背景：</p>
+<div class="sourceCode" id="cb3" data-startFrom="1"><pre class="sourceCode numberSource diff numberLines"><code class="sourceCode diff"><span id="cb3-1"><a href="#cb3-1"></a> export function mountSubsite(baseDir: string, subPath: string): string | null {</span>
+<span id="cb3-2"><a href="#cb3-2"></a><span class="st">-  const cleanRel = decodeURIComponent(subPath).replace(/\.\./g, '')</span></span>
+<span id="cb3-3"><a href="#cb3-3"></a><span class="st">-  return `${baseDir}/${cleanRel}`</span></span>
+<span id="cb3-4"><a href="#cb3-4"></a><span class="va">+  const resolvedBase = path.resolve(baseDir)</span></span>
+<span id="cb3-5"><a href="#cb3-5"></a><span class="va">+  const target = path.resolve(resolvedBase, decodeURIComponent(subPath).replace(/^\/+/, ''))</span></span>
+<span id="cb3-6"><a href="#cb3-6"></a><span class="va">+  return target.startsWith(`${resolvedBase}${path.sep}`) ? target : null</span></span>
+<span id="cb3-7"><a href="#cb3-7"></a> }</span></code></pre></div>
+<h2 id="4-多语言运行时命令组pure-css-input-typeradio-code-tabs">4. 多语言运行时命令组（Pure CSS <code>&lt;input type="radio"&gt;</code> Code Tabs）</h2>
+<p>借助 <code>Ext_raw_html</code> + <code>Ext_markdown_in_html_blocks</code>，我们用纯 CSS <code>&lt;input type="radio"&gt;</code> 构建零框架依赖的横向标签页切换组，同时让每个面板内部的 <code>bash</code> 命令依然享受编译期 Skylighting 语法着色（含 GitHub Pages 孤儿分支必备的 <code>nojekyll</code> 标记）：</p>
+<div class="code-tabs">
+<p><input type="radio" name="hakyll-code-tabs" id="tab-node" checked>
+<label for="tab-node">Node.js</label>
+<input type="radio" name="hakyll-code-tabs" id="tab-deno">
+<label for="tab-deno">Deno 2</label>
+<input type="radio" name="hakyll-code-tabs" id="tab-python">
+<label for="tab-python">Python</label>
+<input type="radio" name="hakyll-code-tabs" id="tab-ruby">
+<label for="tab-ruby">Ruby</label></p>
+<div id="panel-node" class="tab-panel">
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> ci <span class="kw">&amp;&amp;</span> <span class="ex">npm</span> run build <span class="kw">&amp;&amp;</span> <span class="fu">touch</span> dist/.nojekyll</span></code></pre></div>
+</div>
+<div id="panel-deno" class="tab-panel">
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">deno</span> task build <span class="kw">&amp;&amp;</span> <span class="fu">touch</span> _site/.nojekyll</span></code></pre></div>
+</div>
+<div id="panel-python" class="tab-panel">
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-r</span> requirements.txt <span class="kw">&amp;&amp;</span> <span class="ex">sphinx-build</span> <span class="at">-b</span> dirhtml . _build/dirhtml</span></code></pre></div>
+</div>
+<div id="panel-ruby" class="tab-panel">
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">bundle</span> install <span class="kw">&amp;&amp;</span> <span class="ex">bundle</span> exec jekyll build</span></code></pre></div>
+</div>
+</div>
+<h2 id="5-五大底层高亮与交互沙盒引擎能力对照小结">5. 五大底层高亮与交互沙盒引擎能力对照小结</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">高亮 / 沙盒引擎代表</th>
+<th style="text-align: left;">典型采用框架</th>
+<th style="text-align: left;">构建期零运行时 JS</th>
+<th style="text-align: left;">原生行号 / 行高亮</th>
+<th style="text-align: left;">保留词法着色的 Diff / 特色能力</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Shiki / Expressive Code / Twoslash</strong></td>
+<td style="text-align: left;">VitePress、Starlight、Fumadocs、Nextra、Rspress、<strong>Vocs</strong>、<strong>SveltePress</strong>、Jupyter Book v2</td>
+<td style="text-align: left;">✅ 纯静态内联样式</td>
+<td style="text-align: left;">✅ <code>{1,3-5}</code> / <code>[!code hl]</code> / <code>[svp! hl]</code></td>
+<td style="text-align: left;">✅ <code>// [!code ++]</code>；Vocs 内置 <code>@vocs/twoslash-rust</code> 静态类型悬浮推导</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>交互式组件沙盒 (Live Code)</strong></td>
+<td style="text-align: left;"><strong>dumi</strong> (React/Umi)、<strong>SveltePress</strong> (<code>svelte live</code>)</td>
+<td style="text-align: left;">⚡ 按需水合交互岛</td>
+<td style="text-align: left;">✅ 内置源码展开面板</td>
+<td style="text-align: left;">⚡ dumi 默认将 <code>tsx</code> 编译为实时组件（纯静态展示反而须加 <code>\| pure</code>）；SveltePress 直接运行 <code>$state</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Prism.js</strong></td>
+<td style="text-align: left;">Docusaurus、VuePress、Eleventy (plugin)、Gatsby</td>
+<td style="text-align: left;">✅ 静态 Token 类名</td>
+<td style="text-align: left;">✅ <code>{1,3-5}</code> / 魔法注释</td>
+<td style="text-align: left;">⚠️ 需配 diff-highlight 插件</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Skylighting / Pygments / Rouge</strong></td>
+<td style="text-align: left;"><strong>Hakyll</strong> (<code>skylighting 0.13.4</code>)、<strong>Quarto</strong>、MkDocs Material、<strong>Zensical</strong>、Sphinx、Jekyll</td>
+<td style="text-align: left;">✅ 编译期静态直出</td>
+<td style="text-align: left;">✅ <code>{.ts .numberLines}</code> + <code>data-hl</code> / <code>hl_lines</code></td>
+<td style="text-align: left;">✅ Haskell 原生编译 <code>styleToCss pygments</code>，与 <code>Ext_tex_math_dollars</code> 数学公式零冲突</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Chroma / Giallo / Syntect / hljs</strong></td>
+<td style="text-align: left;">Hugo (Chroma)、Zola (Giallo)、<strong>Shiroa</strong> (Typst <code>syntect</code> + <code>zebraw</code>)、<strong>Antora</strong> / mdBook (hljs)</td>
+<td style="text-align: left;">✅ (mdBook/Antora 为 hljs)</td>
+<td style="text-align: left;">✅ <code>zebraw</code> <code>hl: (3, 7)</code> / Antora <code>&lt;1&gt;</code> 气泡</td>
+<td style="text-align: left;">✅ Shiroa <code>@preview/zebraw</code> 纯 Typst 保留词法着色 Diff；Antora 原生 <code>&lt;1&gt;</code> 行尾气泡注解</td>
+</tr>
+</tbody>
+</table>
+      </article>
+    </main>
+  </div>
+
+  <script src="../vendor/katex.min.js"></script>
+  <script src="../vendor/auto-render.min.js"></script>
+  <script src="../vendor/mermaid.min.js"></script>
+  <script src="../js/site.js"></script>
+</body>
+</html>

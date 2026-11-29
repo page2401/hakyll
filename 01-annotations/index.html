@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01. 专属标注与元数据 · Hakyll 4.16 Benchmark</title>
+  
+  <meta name="description" content="Hakyll 4.16 + Pandoc 3.1.3 派生版：测试 YAML Frontmatter 上下文、Ext_fenced_divs 三冒号标注块、原生 <details> 与 GFM Alerts 边界。">
+  
+  <link rel="stylesheet" href="../vendor/katex.min.css">
+  <link rel="stylesheet" href="../css/syntax.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-root="..">
+  <header class="topbar">
+    <a class="brand" href="../">
+      <span>Hakyll 基准子站</span>
+      <span class="engine-badge">hakyll@4.16.2.0 · pandoc@3.1.3 · ghc@9.4.7</span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="search-box" role="search">
+        <input id="search-input" class="search-input" type="search" placeholder="离线检索文档 / CJK / 符号 (按 / 聚焦)…" autocomplete="off" aria-label="离线全文检索">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button id="theme-toggle" class="theme-btn" type="button">深色模式</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="文档章节导航">
+      <div class="sidebar-group-title">Hakyll EDSL 基准章节</div>
+      <ul>
+        <li>
+          <a class="nav-link " href="../">
+            00. 基准总览与版本档案
+          </a>
+        </li>
+        <li>
+          <a class="nav-link active" href="../01-annotations/">
+            01. 专属标注与元数据
+          </a>
+        </li>
+        <li>
+          <a class="nav-link " href="../02-diagrams/">
+            02. 流程图与时序图
+          </a>
+        </li>
+        <li>
+          <a class="nav-link " href="../03-math/">
+            03. 数学公式排版
+          </a>
+        </li>
+        <li>
+          <a class="nav-link " href="../04-directory/">
+            04. 目录结构与路由取舍
+          </a>
+          <ul>
+            <li>
+              <span class="nav-sublabel">nested/ 多级子目录</span>
+              <ul>
+                <li>
+                  <a class="nav-link " href="../04-directory/nested/01-order-and-url/">
+                    嵌套子页 A：排序前缀与 URL
+                  </a>
+                </li>
+                <li>
+                  <a class="nav-link " href="../04-directory/nested/02-sidebar-sync/">
+                    嵌套子页 B：侧边栏同步机制
+                  </a>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <a class="nav-link " href="../05-code-blocks/">
+            05. 高阶代码块与语法高亮
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="content-wrap">
+      <div class="doc-meta">
+        <span class="meta-pill">Monad EDSL: site.hs</span>
+        <span class="meta-pill">Source: docs/01-annotations.md</span>
+        <span class="meta-pill">strictZeroCdn: true</span>
+      </div>
+      <article class="prose">
+        <h1 id="01-专属标注与元数据hakyll--pandoc-313-派生版">01. 专属标注与元数据（Hakyll + Pandoc 3.1.3 派生版）</h1>
+<p>不同静态网站生成器对“提示框 / 标注（Callouts / Admonitions）”和页面元数据的语法约定存在显著分歧。本文件由原始 GFM 母版派生适配至 <strong>Hakyll <code>4.16.2.0</code> + Pandoc <code>3.1.3</code></strong>，展示纯函数式 Pandoc AST 管线下的原生表达与版本边界。</p>
+<h2 id="1-frontmatter-元数据机制">1. Frontmatter 元数据机制</h2>
+<p>在 <code>site.hs</code> 中启用 <code>Ext_yaml_metadata_block</code> 并挂载 Hakyll <code>defaultContext</code> 后，Markdown 顶部的 YAML 元数据可直接注入 <code>templates/default.html</code> 模板插值：</p>
+<ul>
+<li><strong>当前页标题字段</strong>：<code>title: "01. 专属标注与元数据"</code> ── 注入 <code>&lt;title&gt;$title$&lt;/title&gt;</code></li>
+<li><strong>页面摘要字段</strong>：<code>description: "..."</code> ── 通过 <code>$if(description)$</code> 条件指令生成 <code>&lt;meta name="description"&gt;</code></li>
+<li><strong>派生观察点</strong>：Hakyll 不强制任何刚性 Schema 校验，任何自定义 YAML 键值均可直接在模板中通过 <code>$field$</code> 读取，或在 <code>site.hs</code> 中通过 <code>getMetadataField</code> 在编译期以 Haskell 函数编程处理（例如构建 <code>search_index.json</code>）。</li>
+</ul>
+<h2 id="2-标准提示语义块派生采用-pandoc-ext_fenced_divs-表达">2. 标准提示语义块（派生采用 Pandoc <code>Ext_fenced_divs</code> 表达）</h2>
+<p>由于 <code>pandoc 3.1.3</code> 尚未内置 GitHub <code>&gt; [!NOTE]</code> 扩展，在 Pandoc 生态最地道的原生做法是开启 <code>Ext_fenced_divs</code>，将母版四类警报派生为带语义类名的 <code>::: {.callout .callout-*}</code> 围栏容器：</p>
+<div class="callout callout-note">
+<p><strong>NOTE · 默认信息提示块</strong>：静态站点对比平台的每个子模块均独立维护 <code>main</code>（源码）与 <code>page</code>（构建产物）双分支，互不污染提交历史。</p>
+</div>
+<div class="callout callout-tip">
+<p><strong>TIP · 性能优化建议（自定义标题语义）</strong>：在派生到三冒号体系时，Pandoc <code>Ext_fenced_divs</code> 标准写法为 <code>::: {.callout .callout-tip}</code>，直接编译为语义化 <code>&lt;div class="callout callout-tip"&gt;</code>，无需额外第三方插件。</p>
+</div>
+<div class="callout callout-warning">
+<p><strong>WARNING · 版本边界注意</strong>：注意区分各派系关键字命名——VitePress 与 VuePress 使用 <code>warning</code>，Starlight 使用 <code>caution</code>，Pandoc / Quarto 体系则通用属性块 <code>{.callout-warning}</code>。</p>
+</div>
+<div class="callout callout-danger">
+<p><strong>DANGER / CAUTION · 不可逆分支覆盖警告</strong>：自动化流水线在向 <code>page</code> 分支推送构建产物时会启用 <code>force_orphan: true</code>，切勿在 <code>page</code> 分支直接手工修改代码！</p>
+</div>
+<h2 id="3-可折叠详情容器原生-html-details--块内-markdown-解析">3. 可折叠详情容器（原生 HTML <code>&lt;details&gt;</code> + 块内 Markdown 解析）</h2>
+<p>同时开启 <code>Ext_raw_html</code> 与 <code>Ext_markdown_in_html_blocks</code> 后，母版原生 <code>&lt;details&gt;</code> 与 <code>&lt;summary&gt;</code> 不仅无需改写，且容器内部的围栏代码块与行内数学公式仍由 Pandoc 正常编译：</p>
+<details>
+<summary>
+点击展开查看母版折叠容器源码结构
+</summary>
+<div class="sourceCode" id="cb1"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; </span><span class="co">[</span><span class="ot">!TIP</span><span class="co">]</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; 母版使用纯正 GFM 语法，在 GitHub 仓库网页端可直接原样渲染。</span></span></code></pre></div>
+<p>除了代码块，折叠容器内同样支持列表、表格与数学公式 <span class="math inline">f(x) = x^2 + 1</span>。</p>
+</details>
+<h2 id="4-github-风格引用警报gfm-alerts跨框架直通测试">4. GitHub 风格引用警报（GFM Alerts）跨框架直通测试</h2>
+<p>以下三段在<strong>所有派生子模块中均保持一字不改</strong>。实测验证：Ubuntu 24.04 系统工具链中的 <code>pandoc 3.1.3</code>（<code>pandoc-types 1.23.1</code>）尚未包含 <code>Ext_alerts</code> 构造器（该扩展直到上游 <strong>Pandoc <code>3.1.9</code> / <code>3.2</code></strong> 才正式合入），因此在未编写自定义 AST Filter 时，下方标记会原样退化为普通 <code>&lt;blockquote&gt;</code> 引用块并露出 <code>[!NOTE]</code> 等字面量字符串：</p>
+<blockquote>
+<p>[!NOTE]
+这是一段标准的 GitHub Flavored Markdown <code>[!NOTE]</code> 警报文本，用于检验各生成器对母版语法的零改造直通能力。</p>
+</blockquote>
+<blockquote>
+<p>[!IMPORTANT]
+跨平台迁移 Markdown 文档时，是否原生兼容 <code>&gt; [!IMPORTANT]</code> 与 <code>&gt; [!WARNING]</code> 直接决定了母版文档的派生改造成本。</p>
+</blockquote>
+<blockquote>
+<p>[!CAUTION]
+若目标生成器未内置 GFM Alert 解析器（如 VuePress v1、Starlight / SveltePress / Vocs 默认配置、MkDocs Material 未开扩展、Docsify v4 旧插件、以及绑定 <code>pandoc &lt; 3.1.9</code> 的 Hakyll 默认管线），上方标记会退化为普通引用块并原样露出 <code>[!CAUTION]</code> 字符串。</p>
+</blockquote>
+      </article>
+    </main>
+  </div>
+
+  <script src="../vendor/katex.min.js"></script>
+  <script src="../vendor/auto-render.min.js"></script>
+  <script src="../vendor/mermaid.min.js"></script>
+  <script src="../js/site.js"></script>
+</body>
+</html>

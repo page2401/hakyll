@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02. 流程图与时序图 · Hakyll 4.16 Benchmark</title>
+  
+  <meta name="description" content="Hakyll 4.16 派生版：保留母版全部原生 mermaid 围栏代码块，经同源本地 mermaid@12.3.0 渲染复杂子图、时序图与状态机。">
+  
+  <link rel="stylesheet" href="../vendor/katex.min.css">
+  <link rel="stylesheet" href="../css/syntax.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-root="..">
+  <header class="topbar">
+    <a class="brand" href="../">
+      <span>Hakyll 基准子站</span>
+      <span class="engine-badge">hakyll@4.16.2.0 · pandoc@3.1.3 · ghc@9.4.7</span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="search-box" role="search">
+        <input id="search-input" class="search-input" type="search" placeholder="离线检索文档 / CJK / 符号 (按 / 聚焦)…" autocomplete="off" aria-label="离线全文检索">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button id="theme-toggle" class="theme-btn" type="button">深色模式</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="文档章节导航">
+      <div class="sidebar-group-title">Hakyll EDSL 基准章节</div>
+      <ul>
+        <li>
+          <a class="nav-link " href="../">
+            00. 基准总览与版本档案
+          </a>
+        </li>
+        <li>
+          <a class="nav-link " href="../01-annotations/">
+            01. 专属标注与元数据
+          </a>
+        </li>
+        <li>
+          <a class="nav-link active" href="../02-diagrams/">
+            02. 流程图与时序图
+          </a>
+        </li>
+        <li>
+          <a class="nav-link " href="../03-math/">
+            03. 数学公式排版
+          </a>
+        </li>
+        <li>
+          <a class="nav-link " href="../04-directory/">
+            04. 目录结构与路由取舍
+          </a>
+          <ul>
+            <li>
+              <span class="nav-sublabel">nested/ 多级子目录</span>
+              <ul>
+                <li>
+                  <a class="nav-link " href="../04-directory/nested/01-order-and-url/">
+                    嵌套子页 A：排序前缀与 URL
+                  </a>
+                </li>
+                <li>
+                  <a class="nav-link " href="../04-directory/nested/02-sidebar-sync/">
+                    嵌套子页 B：侧边栏同步机制
+                  </a>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <a class="nav-link " href="../05-code-blocks/">
+            05. 高阶代码块与语法高亮
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="content-wrap">
+      <div class="doc-meta">
+        <span class="meta-pill">Monad EDSL: site.hs</span>
+        <span class="meta-pill">Source: docs/02-diagrams.md</span>
+        <span class="meta-pill">strictZeroCdn: true</span>
+      </div>
+      <article class="prose">
+        <h1 id="02-流程图与时序图hakyll--mermaid-1230-派生版">02. 流程图与时序图（Hakyll + Mermaid 12.3.0 派生版）</h1>
+<p>在 Pandoc <code>3.1.3</code> 开启 <code>Ext_backtick_code_blocks</code> 与 <code>Ext_fenced_code_attributes</code> 后，母版中的三个 <code>```mermaid</code> 围栏代码块无需任何语法改动即可原样编译为 <code>&lt;pre class="mermaid"&gt;&lt;code&gt;...&lt;/code&gt;&lt;/pre&gt;</code>，再由客户端同源打包的 <code>vendor/mermaid.min.js</code>（锁定 <code>12.3.0</code>，严格遵守 <code>strictZeroCdn: true</code> 零外链红线）异步渲染为响应式 <code>&lt;svg&gt;</code>，并在切换深浅色主题时自动重绘配色。</p>
+<h2 id="1-复杂子图与架构流程图flowchart-td">1. 复杂子图与架构流程图（<code>flowchart TD</code>）</h2>
+<p>测试中文节点标签、子图嵌套（<code>subgraph</code>）、虚线边与条件分支：</p>
+<pre class="mermaid"><code>flowchart TD
+    subgraph MainRepo[&quot;主仓库 page2401.github.io&quot;]
+        Master[&quot;母版 docs/*.md (Pure GFM)&quot;]
+        SubPtr[&quot;Git Submodule 指针 (sites/*)&quot;]
+        Workbench[&quot;对比工作台源码 (main)&quot;]
+    end
+
+    subgraph SubRepo[&quot;各独立派生子仓库 (sites/&lt;id&gt;)&quot;]
+        SrcBranch[&quot;main 分支: 框架配置 + 派生适配版 *.md&quot;]
+        Actions{&quot;GitHub Actions 构建&quot;}
+        PageBranch[&quot;page 孤儿分支: 纯静态产物 + .nojekyll&quot;]
+        SrcBranch --&gt; Actions
+        Actions --&gt;|&quot;自动构建发布&quot;| PageBranch
+    end
+
+    Master -.-&gt;|&quot;按各框架方言派生&quot;| SrcBranch
+    SubPtr -.-&gt;|&quot;跟踪 main 分支&quot;| SrcBranch
+    Workbench --&gt;|&quot;对比母版与各派生版差异&quot;| Portal[&quot;https://page.2401.xyz/&quot;]
+    PageBranch --&gt;|&quot;GitHub Organization Pages&quot;| SubSite[&quot;https://page.2401.xyz/&lt;id&gt;/&quot;]</code></pre>
+<h2 id="2-编译管线交互时序图sequencediagram">2. 编译管线交互时序图（<code>sequenceDiagram</code>）</h2>
+<p>测试多参与者生命线、<code>alt</code> 分支块及激活框（<code>activate</code>/<code>deactivate</code>）：</p>
+<pre class="mermaid"><code>sequenceDiagram
+    autonumber
+    actor Author as 文档作者
+    participant Master as 主仓母版 docs/*.md
+    participant SubGit as 子模块 main 分支
+    participant CI as GitHub Actions (GHC 9.4 + Hakyll)
+    participant Pages as GitHub Pages (page 分支)
+
+    Author-&gt;&gt;Master: 编写标准 GFM 基准母版
+    Master-&gt;&gt;SubGit: 派生适配特定 SSG 版本语法
+    SubGit-&gt;&gt;CI: 触发 deploy-page.yml 工作流
+    activate CI
+    alt 编译型 SSG (Hakyll / VitePress / Starlight)
+        CI-&gt;&gt;CI: 预编译静态 HTML + 公式节点 + 图表挂载点
+    else 运行时引擎 (Docsify v4 / v5)
+        CI-&gt;&gt;CI: 组装原始 *.md + _sidebar.md + 锁定版本 vendor
+    end
+    CI-&gt;&gt;Pages: force_orphan 推送至孤儿分支 page
+    deactivate CI
+    Pages--&gt;&gt;Author: 同源子路径 /hakyll/ 即刻生效</code></pre>
+<h2 id="3-子模块同步状态机statediagram-v2">3. 子模块同步状态机（<code>stateDiagram-v2</code>）</h2>
+<p>测试状态机语法与状态迁移说明标签：</p>
+<pre class="mermaid"><code>stateDiagram-v2
+    [*] --&gt; MasterEdited: 更新主仓母版 docs/*.md
+    MasterEdited --&gt; SubmoduleDerived: 同步派生适配至各子模块 *.md
+    SubmoduleDerived --&gt; SubmodulePushed: 子模块 commit &amp; push origin main
+    SubmodulePushed --&gt; PageDeploying: 子仓库 Actions 自动更新 page 分支
+    SubmodulePushed --&gt; MainRepoUpdated: 主仓库更新子模块指针并构建对比数据
+    PageDeploying --&gt; LiveSynced: 线上渲染与母版源码差异视图全部就绪
+    MainRepoUpdated --&gt; LiveSynced: 计算相对母版改动行数完成
+    LiveSynced --&gt; [*]</code></pre>
+      </article>
+    </main>
+  </div>
+
+  <script src="../vendor/katex.min.js"></script>
+  <script src="../vendor/auto-render.min.js"></script>
+  <script src="../vendor/mermaid.min.js"></script>
+  <script src="../js/site.js"></script>
+</body>
+</html>

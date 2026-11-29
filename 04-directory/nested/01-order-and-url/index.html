@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>嵌套子页 A：排序前缀与 URL 纯净度权衡 · Hakyll 4.16 Benchmark</title>
+  
+  <meta name="description" content="Hakyll 多级嵌套子目录路由实测：保留物理排序前缀或按需在 customRoute 纯函数中剥离。">
+  
+  <link rel="stylesheet" href="../../../vendor/katex.min.css">
+  <link rel="stylesheet" href="../../../css/syntax.css">
+  <link rel="stylesheet" href="../../../css/style.css">
+</head>
+<body data-root="../../..">
+  <header class="topbar">
+    <a class="brand" href="../../../">
+      <span>Hakyll 基准子站</span>
+      <span class="engine-badge">hakyll@4.16.2.0 · pandoc@3.1.3 · ghc@9.4.7</span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="search-box" role="search">
+        <input id="search-input" class="search-input" type="search" placeholder="离线检索文档 / CJK / 符号 (按 / 聚焦)…" autocomplete="off" aria-label="离线全文检索">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button id="theme-toggle" class="theme-btn" type="button">深色模式</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="文档章节导航">
+      <div class="sidebar-group-title">Hakyll EDSL 基准章节</div>
+      <ul>
+        <li>
+          <a class="nav-link " href="../../../">
+            00. 基准总览与版本档案
+          </a>
+        </li>
+        <li>
+          <a class="nav-link " href="../../../01-annotations/">
+            01. 专属标注与元数据
+          </a>
+        </li>
+        <li>
+          <a class="nav-link " href="../../../02-diagrams/">
+            02. 流程图与时序图
+          </a>
+        </li>
+        <li>
+          <a class="nav-link " href="../../../03-math/">
+            03. 数学公式排版
+          </a>
+        </li>
+        <li>
+          <a class="nav-link " href="../../../04-directory/">
+            04. 目录结构与路由取舍
+          </a>
+          <ul>
+            <li>
+              <span class="nav-sublabel">nested/ 多级子目录</span>
+              <ul>
+                <li>
+                  <a class="nav-link active" href="../../../04-directory/nested/01-order-and-url/">
+                    嵌套子页 A：排序前缀与 URL
+                  </a>
+                </li>
+                <li>
+                  <a class="nav-link " href="../../../04-directory/nested/02-sidebar-sync/">
+                    嵌套子页 B：侧边栏同步机制
+                  </a>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <a class="nav-link " href="../../../05-code-blocks/">
+            05. 高阶代码块与语法高亮
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="content-wrap">
+      <div class="doc-meta">
+        <span class="meta-pill">Monad EDSL: site.hs</span>
+        <span class="meta-pill">Source: docs/04-directory/nested/01-order-and-url.md</span>
+        <span class="meta-pill">strictZeroCdn: true</span>
+      </div>
+      <article class="prose">
+        <h1 id="嵌套子页-a排序前缀与-url-纯净度权衡">嵌套子页 A：排序前缀与 URL 纯净度权衡</h1>
+<p>在目录 <code>docs/04-directory/nested/</code> 中，文件名使用 <code>01-order-and-url.md</code> 以保证在 Git 与代码编辑器中按阅读先后顺序排列。在 Hakyll 中，<code>Routes</code> 本质上是 <code>Identifier -&gt; FilePath</code> 的纯函数映射：本基准保持与母版一致的 <code>04-directory/nested/01-order-and-url/index.html</code> 路径，若团队希望在线上剥离 <code>01-</code> 前缀，只需在 <code>cleanRoute</code> 中追加一行正则或前缀裁剪函数，无需在文档目录散落额外元数据文件。</p>
+<p>同时请注意观察浏览器开发者工具：本页面位于 3 层目录深度（<code>04-directory/nested/01-order-and-url/</code>），Hakyll 的 <code>relativizeUrls</code> 已自动将顶栏 CSS、本地 KaTeX 资源以及下方导航链接重写为精准的相对层级路径（<code>../../../</code> 或 <code>../</code>）。</p>
+<ul>
+<li><a href="../../../04-directory/">返回上级章节：《04. 目录结构与路由取舍》</a></li>
+<li><a href="../../../04-directory/nested/02-sidebar-sync/">下一篇：《嵌套子页 B：多级子目录与侧边栏同步机制》</a></li>
+</ul>
+      </article>
+    </main>
+  </div>
+
+  <script src="../../../vendor/katex.min.js"></script>
+  <script src="../../../vendor/auto-render.min.js"></script>
+  <script src="../../../vendor/mermaid.min.js"></script>
+  <script src="../../../js/site.js"></script>
+</body>
+</html>
