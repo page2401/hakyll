@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title$ · Hakyll 4.16 Benchmark</title>
+  $if(description)$
+  <meta name="description" content="$description$">
+  $endif$
+  <link rel="stylesheet" href="/vendor/katex.min.css">
+  <link rel="stylesheet" href="/css/syntax.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-root="$root$">
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span>Hakyll 基准子站</span>
+      <span class="engine-badge">hakyll@4.16.2.0 · pandoc@3.1.3 · ghc@9.4.7</span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="search-box" role="search">
+        <input
+          id="search-input"
+          class="search-input"
+          type="search"
+          placeholder="离线检索文档 / CJK / 符号 (按 / 聚焦)…"
+          autocomplete="off"
+          aria-label="离线全文检索"
+        >
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+      <button id="theme-toggle" class="theme-btn" type="button">深色模式</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="文档章节导航">
+      <div class="sidebar-group-title">Hakyll EDSL 基准章节</div>
+      <ul>
+        <li>
+          <a class="nav-link $active_index$" href="/">
+            00. 基准总览与版本档案
+          </a>
+        </li>
+        <li>
+          <a class="nav-link $active_01$" href="/01-annotations/">
+            01. 专属标注与元数据
+          </a>
+        </li>
+        <li>
+          <a class="nav-link $active_02$" href="/02-diagrams/">
+            02. 流程图与时序图
+          </a>
+        </li>
+        <li>
+          <a class="nav-link $active_03$" href="/03-math/">
+            03. 数学公式排版
+          </a>
+        </li>
+        <li>
+          <a class="nav-link $active_04$" href="/04-directory/">
+            04. 目录结构与路由取舍
+          </a>
+          <ul>
+            <li>
+              <span class="nav-sublabel">nested/ 多级子目录</span>
+              <ul>
+                <li>
+                  <a class="nav-link $active_04_nested1$" href="/04-directory/nested/01-order-and-url/">
+                    嵌套子页 A：排序前缀与 URL
+                  </a>
+                </li>
+                <li>
+                  <a class="nav-link $active_04_nested2$" href="/04-directory/nested/02-sidebar-sync/">
+                    嵌套子页 B：侧边栏同步机制
+                  </a>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <a class="nav-link $active_05$" href="/05-code-blocks/">
+            05. 高阶代码块与语法高亮
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="content-wrap">
+      <div class="doc-meta">
+        <span class="meta-pill">Monad EDSL: site.hs</span>
+        <span class="meta-pill">Source: $sourcePath$</span>
+        <span class="meta-pill">strictZeroCdn: true</span>
+      </div>
+      <article class="prose">
+        $body$
+      </article>
+    </main>
+  </div>
+
+  <script src="/vendor/katex.min.js"></script>
+  <script src="/vendor/auto-render.min.js"></script>
+  <script src="/vendor/mermaid.min.js"></script>
+  <script src="/js/site.js"></script>
+</body>
+</html>

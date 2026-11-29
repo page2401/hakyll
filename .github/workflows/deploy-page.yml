@@ -1,0 +1,36 @@
+name: Deploy Hakyll Subsite to page branch
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source (main)
+        uses: actions/checkout@v4
+
+      - name: Install GHC & Hakyll system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ghc libghc-hakyll-dev
+
+      - name: Compile Hakyll EDSL & build static site
+        run: |
+          bash scripts/build.sh
+          touch _site/.nojekyll
+
+      - name: Publish _site to orphan page branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./_site
+          publish_branch: page
+          force_orphan: true
+          keep_files: false
